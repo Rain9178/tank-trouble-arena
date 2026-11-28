@@ -1,0 +1,4 @@
+{
+  "pure_model": "models/neural/experimental-pure-e4d5a8f58430.npz",
+  "maze_route_model": "models/neural/experimental-route-64cea91c33d4.npz"
+}

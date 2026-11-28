@@ -1,0 +1,29 @@
+{
+  "models": [
+    {
+      "variant": "neural",
+      "model": "models/neural/experimental-neural-00482bfb44b1.npz",
+      "controller_config": "configs/experiments/experimental-neural-00482bfb44b1.json",
+      "model_identity": {
+        "sha256": "00482bfb44b1aa58e46b5a28538ddfe2b8b9d4377752f708ae0d26edc9433c5d",
+        "bytes": 114880
+      },
+      "route_model_sha256": null,
+      "feature_mode": "navigation",
+      "action_mode": "sampled"
+    },
+    {
+      "variant": "pure",
+      "model": "models/neural/experimental-pure-e4d5a8f58430.npz",
+      "controller_config": "configs/experiments/experimental-pure-e4d5a8f58430.json",
+      "model_identity": {
+        "sha256": "e4d5a8f584307a5e26228531f448df3cdcffeaa69d3a736b51d32ad42b99c695",
+        "bytes": 241086
+      },
+      "route_model_sha256": "64cea91c33d47b06bdf906ca9f21054c07a72affe9bf9613c3244ec2b8efcb7f",
+      "feature_mode": "direct-opponent",
+      "action_mode": "joint-greedy"
+    }
+  ],
+  "scope": "Optional experiments; no new official strength claim."
+}

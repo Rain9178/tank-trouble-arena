@@ -1,0 +1,133 @@
+{
+  "status": "stopped",
+  "hybrid_acceptance_supported": false,
+  "pure_acceptance_supported": false,
+  "validation": [
+    {
+      "variant": "neural",
+      "candidate_id": "c428304890bf1980b7660db67605ab3545407e7fdb6d64e420fa289102c7d856",
+      "wins": 91,
+      "losses": 56,
+      "draws": 15,
+      "known_rounds": 162,
+      "score": 0.6080246913580247,
+      "unknown": 0,
+      "opening_partial": 0,
+      "unfinished": 5,
+      "model": "hybrid-ppo-v5.npz",
+      "controller_config": "neural-native-v5.json",
+      "timing": {
+        "median_win_combat_seconds": 11.460600000001477,
+        "mean_win_combat_seconds": 15.48179120879146
+      },
+      "tempo": {
+        "window_seconds": 3600.908690299999,
+        "wins_per_window_minute": 1.5162839354155122,
+        "known_rounds_per_window_minute": 2.6993186542561864
+      }
+    },
+    {
+      "variant": "strong",
+      "candidate_id": "b76951db2069898c2a9a421ff1a0e37b21a3726a2da1e030709d9a144e645897",
+      "wins": 21,
+      "losses": 24,
+      "draws": 3,
+      "known_rounds": 48,
+      "score": 0.46875,
+      "unknown": 0,
+      "opening_partial": 0,
+      "unfinished": 2,
+      "model": null,
+      "controller_config": null,
+      "timing": {
+        "median_win_combat_seconds": 11.519500000000004,
+        "mean_win_combat_seconds": 15.212257142857078
+      },
+      "tempo": {
+        "window_seconds": 1800.3912062999989,
+        "wins_per_window_minute": 0.6998478972741918,
+        "known_rounds_per_window_minute": 1.5996523366267241
+      }
+    },
+    {
+      "variant": "pure",
+      "candidate_id": "eea68b928eb3939be6163c95956cfcd0c4184c63dabc0215f41e9e6af2ecc12c",
+      "wins": 3,
+      "losses": 29,
+      "draws": 2,
+      "known_rounds": 34,
+      "score": 0.11764705882352941,
+      "unknown": 0,
+      "opening_partial": 0,
+      "unfinished": 1,
+      "model": "pure-distilled-v1.npz",
+      "controller_config": null,
+      "timing": {
+        "median_win_combat_seconds": 7.5201999999992495,
+        "mean_win_combat_seconds": 12.313866666665945
+      },
+      "tempo": {
+        "window_seconds": 652.2879675000004,
+        "wins_per_window_minute": 0.2759517405937737,
+        "known_rounds_per_window_minute": 3.1274530600627686
+      }
+    },
+    {
+      "variant": "contact",
+      "candidate_id": "d465a650eb849ac85a2df3d38f155633c78a153e3a1d4ec9587af93e57e3a057",
+      "wins": 5,
+      "losses": 3,
+      "draws": 3,
+      "known_rounds": 11,
+      "score": 0.5909090909090909,
+      "unknown": 0,
+      "opening_partial": 0,
+      "unfinished": 1,
+      "model": null,
+      "controller_config": null,
+      "timing": {
+        "median_win_combat_seconds": 19.89429999999703,
+        "mean_win_combat_seconds": 21.542940000000595
+      },
+      "tempo": {
+        "window_seconds": 320.3920276000026,
+        "wins_per_window_minute": 0.9363528869530384,
+        "known_rounds_per_window_minute": 2.0599763512966844
+      }
+    }
+  ],
+  "scope": "Sanitized frozen final protocol only; no raw sessions or global certification.",
+  "final_plan_sha256": "4dffaca33798f83c4c45f3138255333e6cb65c32d0c28d93878136fe2ec00b55",
+  "source_report": {
+    "sha256": "c2f7612d1cfffdbed394e20d97dada8c9d0ece2bba259c588d3c544a13619c80",
+    "bytes": 22836
+  },
+  "source_protocols": [
+    {
+      "journal": "final-v1.json",
+      "journal_identity": {
+        "sha256": "b034bb25f63a0f7d3a3f62e08e28b3cfb54dc74cad32181a4b8ba7fbd9526fc3",
+        "bytes": 104513
+      },
+      "binding": "final-binding.json",
+      "binding_identity": {
+        "sha256": "7b717742b2835018e1e714ac955dd237e986562da4ca76b926e2d580b767f0e0",
+        "bytes": 45374
+      },
+      "status": "stopped"
+    },
+    {
+      "journal": "supplement-v1.json",
+      "journal_identity": {
+        "sha256": "c75bce9c5d84a8cbe7693e37a2417ac17df07fb6ce22778ccb821bc2b74a1589",
+        "bytes": 105705
+      },
+      "binding": "supplement-binding.json",
+      "binding_identity": {
+        "sha256": "de8a7cf82c8872c0eaf3621de3c0d27ca612ec8378dcd91399782bf29220a4e8",
+        "bytes": 56529
+      },
+      "status": "complete"
+    }
+  ]
+}

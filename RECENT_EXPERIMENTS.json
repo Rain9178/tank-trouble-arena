@@ -1,0 +1,315 @@
+{
+  "official_local": [
+    {
+      "case": "live-hybrid-control",
+      "wins": 5,
+      "losses": 3,
+      "draws": 1,
+      "elapsed_seconds": 240.02803009999843,
+      "median_win_combat_seconds": 10.474699999999256,
+      "wins_per_window_minute": 1.2498540269443388
+    },
+    {
+      "case": "live-hybrid-candidate",
+      "wins": 6,
+      "losses": 5,
+      "draws": 1,
+      "elapsed_seconds": 240.05231600000116,
+      "median_win_combat_seconds": 13.723199999999245,
+      "wins_per_window_minute": 1.4996730962595597
+    },
+    {
+      "case": "live-pure-control",
+      "wins": 0,
+      "losses": 10,
+      "draws": 2,
+      "elapsed_seconds": 180.05856069999936,
+      "median_win_combat_seconds": null,
+      "wins_per_window_minute": 0.0
+    },
+    {
+      "case": "live-pure-candidate",
+      "wins": 1,
+      "losses": 9,
+      "draws": 0,
+      "elapsed_seconds": 180.06198700000095,
+      "median_win_combat_seconds": 7.668300000000748,
+      "wins_per_window_minute": 0.3332185821097247
+    },
+    {
+      "case": "live-rules",
+      "wins": 2,
+      "losses": 3,
+      "draws": 0,
+      "elapsed_seconds": 120.00333870000031,
+      "median_win_combat_seconds": 10.429599999999628,
+      "wins_per_window_minute": 0.9999721782740674
+    },
+    {
+      "case": "live-contact",
+      "wins": 3,
+      "losses": 1,
+      "draws": 0,
+      "elapsed_seconds": 120.0451699999976,
+      "median_win_combat_seconds": 23.251599999997765,
+      "wins_per_window_minute": 1.499435587454319
+    },
+    {
+      "case": "second-neural-official",
+      "wins": 5,
+      "losses": 2,
+      "draws": 1,
+      "elapsed_seconds": 200.05550460000086,
+      "median_win_combat_seconds": 18.184499999999996,
+      "wins_per_window_minute": 1.499583830996464
+    },
+    {
+      "case": "second-pure-official",
+      "wins": 1,
+      "losses": 11,
+      "draws": 1,
+      "elapsed_seconds": 200.0250903999986,
+      "median_win_combat_seconds": 34.328100000001484,
+      "wins_per_window_minute": 0.29996236912087115
+    }
+  ],
+  "headless_heldout": [
+    {
+      "case": "hybrid-control-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 3,
+          "losses": 18,
+          "draws": 3,
+          "censored": 0,
+          "wins_per_sim_minute": 1.3590033975084939
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 3,
+          "losses": 13,
+          "draws": 8,
+          "censored": 0,
+          "wins_per_sim_minute": 1.5267175572519083
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 2,
+          "losses": 10,
+          "draws": 12,
+          "censored": 0,
+          "wins_per_sim_minute": 1.147227533460803
+        }
+      ]
+    },
+    {
+      "case": "hybrid-candidate-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 2,
+          "losses": 20,
+          "draws": 2,
+          "censored": 0,
+          "wins_per_sim_minute": 0.7907742998352554
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 3,
+          "losses": 8,
+          "draws": 13,
+          "censored": 0,
+          "wins_per_sim_minute": 1.4539579967689822
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 4,
+          "losses": 10,
+          "draws": 10,
+          "censored": 0,
+          "wins_per_sim_minute": 2.249297094657919
+        }
+      ]
+    },
+    {
+      "case": "pure-control-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 2,
+          "losses": 19,
+          "draws": 0,
+          "censored": 3,
+          "wins_per_sim_minute": 0.4278837582456766
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 12,
+          "losses": 1,
+          "draws": 11,
+          "censored": 0,
+          "wins_per_sim_minute": 6.64819944598338
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 9,
+          "losses": 5,
+          "draws": 1,
+          "censored": 9,
+          "wins_per_sim_minute": 1.2197876665913712
+        }
+      ]
+    },
+    {
+      "case": "pure-candidate-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 1,
+          "losses": 19,
+          "draws": 1,
+          "censored": 3,
+          "wins_per_sim_minute": 0.21145374449339208
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 14,
+          "losses": 3,
+          "draws": 7,
+          "censored": 0,
+          "wins_per_sim_minute": 6.979642708766099
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 8,
+          "losses": 2,
+          "draws": 2,
+          "censored": 12,
+          "wins_per_sim_minute": 0.9831029185867896
+        }
+      ]
+    },
+    {
+      "case": "late-hybrid-control-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 0,
+          "losses": 28,
+          "draws": 0,
+          "censored": 0,
+          "wins_per_sim_minute": 0.0
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 8,
+          "losses": 14,
+          "draws": 6,
+          "censored": 0,
+          "wins_per_sim_minute": 2.757828210284401
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 7,
+          "losses": 9,
+          "draws": 12,
+          "censored": 0,
+          "wins_per_sim_minute": 2.823529411764706
+        }
+      ]
+    },
+    {
+      "case": "late-hybrid-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 2,
+          "losses": 24,
+          "draws": 2,
+          "censored": 0,
+          "wins_per_sim_minute": 0.7207207207207207
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 4,
+          "losses": 18,
+          "draws": 6,
+          "censored": 0,
+          "wins_per_sim_minute": 1.466544454628781
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 2,
+          "losses": 13,
+          "draws": 13,
+          "censored": 0,
+          "wins_per_sim_minute": 0.8730447435431067
+        }
+      ]
+    },
+    {
+      "case": "late-pure-control-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 0,
+          "losses": 20,
+          "draws": 0,
+          "censored": 8,
+          "wins_per_sim_minute": 0.0
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 15,
+          "losses": 4,
+          "draws": 9,
+          "censored": 0,
+          "wins_per_sim_minute": 5.625
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 4,
+          "losses": 6,
+          "draws": 3,
+          "censored": 15,
+          "wins_per_sim_minute": 0.37602820211515864
+        }
+      ]
+    },
+    {
+      "case": "late-pure-heldout",
+      "matchups": [
+        {
+          "opponent_slot": 1,
+          "wins": 0,
+          "losses": 18,
+          "draws": 0,
+          "censored": 10,
+          "wins_per_sim_minute": 0.0
+        },
+        {
+          "opponent_slot": 2,
+          "wins": 16,
+          "losses": 4,
+          "draws": 8,
+          "censored": 0,
+          "wins_per_sim_minute": 5.555555555555555
+        },
+        {
+          "opponent_slot": 3,
+          "wins": 7,
+          "losses": 2,
+          "draws": 2,
+          "censored": 17,
+          "wins_per_sim_minute": 0.6107758307278413
+        }
+      ]
+    }
+  ],
+  "context": {
+    "headless_heldout": "Paired approximate standard-shell maps.",
+    "official_local": "Short official local sessions with independent random maps.",
+    "public_confirmation": "Neither cohort is a ranked competition or a stable-strength claim."
+  }
+}

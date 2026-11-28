@@ -1,0 +1,11 @@
+{
+  "protocol": "tta-agent-v1",
+  "command": [
+    "$PYTHON",
+    "-B",
+    "tools/agents/numpy_agent.py",
+    "--model",
+    "models/neural/review-pure-717e2486ae4f.npz"
+  ],
+  "timeout_ms": 150
+}

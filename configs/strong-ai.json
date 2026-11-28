@@ -1,0 +1,10 @@
+{
+  "weights": {
+    "progress": 2.0,
+    "aim": 1.8,
+    "clearance": 2.2,
+    "hit": 1500.0,
+    "loss": 4000.0,
+    "stall": 4.0
+  }
+}

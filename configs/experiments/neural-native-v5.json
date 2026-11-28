@@ -1,0 +1,18 @@
+{
+  "default_variant": "strong",
+  "report": "reports/optimization-2026-11-22/index.html",
+  "model": "models/neural/review-neural-e971334ee0a7.npz",
+  "blend": 0.25,
+  "margin": 0.5,
+  "horizon": 0.55,
+  "shot_horizon": 0.55,
+  "fire_options": {
+    "proposal_gate": "native",
+    "threshold": 0.2,
+    "max_distance": 12,
+    "pressure_progress": 3.5
+  },
+  "learned_fire": true,
+  "fire_model": "models/neural/review-fire-e971334ee0a7.npz",
+  "pure_model": "models/neural/review-pure-717e2486ae4f.npz"
+}

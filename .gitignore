@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+experiments/
+!/configs/experiments/
+!/configs/experiments/experimental-neural-00482bfb44b1.json
+!/configs/experiments/experimental-pure-e4d5a8f58430.json
+!/configs/experiments/neural-native-v5.json
+reports/*
+!reports/optimization-2026-11-22/
+reports/optimization-2026-11-22/*
+!reports/optimization-2026-11-22/index.html
+tools/browser_runtime/
+tools/playwright-media/
+*.sqlite
+*.part

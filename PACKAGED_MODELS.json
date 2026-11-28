@@ -1,0 +1,27 @@
+{
+  "models": [
+    {
+      "role": "neural",
+      "path": "models/neural/review-neural-e971334ee0a7.npz",
+      "sha256": "e971334ee0a797669e90078be58af1683e6ea59295402825ec0d4d3892337fd3",
+      "bytes": 114708
+    },
+    {
+      "role": "fire",
+      "path": "models/neural/review-fire-e971334ee0a7.npz",
+      "sha256": "e971334ee0a797669e90078be58af1683e6ea59295402825ec0d4d3892337fd3",
+      "bytes": 114708
+    },
+    {
+      "role": "pure",
+      "path": "models/neural/review-pure-717e2486ae4f.npz",
+      "sha256": "717e2486ae4f97a63f9000ae8e0d6321f035009c31c6722634dee5ca581f2171",
+      "bytes": 220762
+    }
+  ],
+  "candidates": {
+    "neural": "c428304890bf1980b7660db67605ab3545407e7fdb6d64e420fa289102c7d856",
+    "pure": "eea68b928eb3939be6163c95956cfcd0c4184c63dabc0215f41e9e6af2ecc12c"
+  },
+  "scope": "Exact selected model and decision-code bytes; essential controller options and strong weights retained; configs normalized so config byte identities change."
+}

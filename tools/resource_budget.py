@@ -4,6 +4,22 @@ import os
 BROWSER_START_FREE_GIB=4.
 
 
+def league_memory_floor():
+    """Honor a deliberate CPU league budget while preserving the browser floor."""
+    floor=float(os.environ.get('TTA_LEAGUE_CPU_MEMORY_GIB','3'))
+    if not 2. <= floor <= 3.:
+        raise ValueError('The CPU league memory floor must be within 2–3 GiB.')
+    return floor
+
+
+def evaluation_memory_floor():
+    """Independent headroom for a NumPy-only, bounded-size headless evaluation."""
+    floor=float(os.environ.get('TTA_LEAGUE_EVAL_MEMORY_GIB',str(league_memory_floor())))
+    if not 1.5<=floor<=3.:
+        raise ValueError('The headless evaluation floor must be within 1.5–3 GiB.')
+    return floor
+
+
 def physical_memory():
     if os.name!='nt':raise OSError('Windows memory observation unavailable')
     class Status(ctypes.Structure):

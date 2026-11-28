@@ -13,3 +13,5 @@ tools/browser_runtime/
 tools/playwright-media/
 *.sqlite
 *.part
+/.native/
+/vendor/

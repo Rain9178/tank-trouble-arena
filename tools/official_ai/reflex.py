@@ -197,10 +197,21 @@ class ReflexController:
         if self.external:return self.external.provenance()
         pure=self.pure is not None
         model=self.pure if pure else self.neural
-        return dict(variant=self.variant,pipeline='direct-network' if pure else 'reflex',physics_shield=not pure,
+        result=dict(variant=self.variant,pipeline='direct-network' if pure else 'reflex',physics_shield=not pure,
                     physics_scope='none' if pure else 'same-engine forecast in verified standard-shell states',
                     model_sha256=model.sha256 if model else None,forecast_horizon=self.horizon,shot_forecast_horizon=self.shot_horizon if not pure else None,
                     feature_mode='direct-opponent' if pure else model.model.metadata.get('feature_mode','navigation') if model else None,
                     movement_blend=self.neural.blend if self.neural else None,movement_margin=self.neural.margin if self.neural else None,
                     fire_options=self.worker_args[3] if len(self.worker_args)>3 else {},
                     auxiliary_fire_sha256=self.expected_fire_sha256)
+        if pure and getattr(model,'route_sha256',None):
+            result.update(feature_mode='learned-maze',route_model_sha256=model.route_sha256)
+            if getattr(model.model,'threat',None) is not None:
+                result['threat_predictor']=True
+            if getattr(model,'neural_guard',False):
+                result.update(physics_shield=True,neural_guard=True,
+                              physics_scope='rare same-engine movement confirmation')
+            if getattr(model,'close_shot',False):
+                result.update(physics_shield=True,close_shot=True,
+                              physics_scope='same-engine confirmation for rare cannon or movement changes')
+        return result

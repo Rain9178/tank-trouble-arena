@@ -57,6 +57,7 @@ def run(seconds=60,visible=False,inspect=False,oracle=False,reflex_mode=False,va
     session_id=uuid.uuid4().hex
     created=time.monotonic();started=None;page=context=canvas=reader=reflex=monitor=manager=None
     held=set();count=valid=latency_count=0;latency_total=latency_max=0.;rounds={};view=[];snap=None;ledger=RoundLedger()
+    neural_decisions=neural_overrides=0
     hull_escape=options.get('hull_trap_escape',False)
     escape=HullTrapEscape() if hull_escape else TrapEscape() if options.get('trap_escape') else None
     stop_reason='fixed_window_complete';error=None;artifact_errors=[];report=None;resource_stage=None;resource_evidence=None
@@ -83,7 +84,8 @@ def run(seconds=60,visible=False,inspect=False,oracle=False,reflex_mode=False,va
             reflex=ReflexController(variant=variant,model_path=model_path,neural_blend=neural_blend,neural_options=options)
         if options.get('maze_route_model'):
             from tools.official_ai.pure_maze import PureMazePolicy
-            reflex.pure=PureMazePolicy(reflex.pure,options['maze_route_model'])
+            reflex.pure=PureMazePolicy(reflex.pure,options['maze_route_model'],
+                                       neural_guard=options.get('neural_guard',False),close_shot=options.get('close_shot',False))
         if getattr(reflex,'external',None):(output/'local-agent-config.json').write_bytes(reflex.external.config_bytes)
         budget.check();manager=sync_playwright();p=manager.__enter__()
         context=p.chromium.launch_persistent_context(str(ROOT/'experiments/official-ai-browser'),
@@ -106,6 +108,9 @@ def run(seconds=60,visible=False,inspect=False,oracle=False,reflex_mode=False,va
                 # Invalid observations must reach the controller to reset contact dwell.
                 action=reflex.step(reader,snap,held) if reflex else policy.decide(snap) if not snap else decide_with_oracle(reader,policy,snap,oracle)
                 metadata=reflex.last if reflex else policy.last
+                if 'neural_action_retained' in metadata:
+                    neural_decisions+=1
+                    neural_overrides+=not metadata['neural_action_retained']
                 if escape is not None:
                     correction=escape.step(snap,action)
                     if correction!=action:
@@ -152,8 +157,9 @@ def run(seconds=60,visible=False,inspect=False,oracle=False,reflex_mode=False,va
         provenance=reflex.provenance() if reflex else {}
         if escape is not None:provenance=dict(provenance,trap_escape=True)
         if hull_escape:provenance['hull_trap_escape']=True
-        if getattr(getattr(reflex,'pure',None),'route_sha256',None):
-            provenance.update(feature_mode='learned-maze',route_model_sha256=reflex.pure.route_sha256)
+        if neural_decisions:
+            provenance.update(neural_decisions=neural_decisions,rule_overrides=neural_overrides,
+                              neural_retained=1-neural_overrides/neural_decisions)
         report=dict(session_id=session_id,path=str(output),observations=count,valid=valid,elapsed=max(0,time.monotonic()-started) if started is not None else 0,
                     total_elapsed=max(0,time.monotonic()-created),rounds_seen=len(rounds),last_scores=snap.get('scores') if snap else None,
                     decision_ms_mean=latency_total/max(1,latency_count),decision_ms_max=latency_max,view=view,results=ledger.report(),

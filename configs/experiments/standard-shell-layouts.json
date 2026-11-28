@@ -1,0 +1,52 @@
+{
+  "format": "calibrated-synthetic-maze-v1",
+  "source": "reports/arena-upgrade-2026-11-28/official-arena-structure.json",
+  "source_sha256": "3648fa0f3dae89cc544bcc8c54acf07e76b76a004f6cfe4e5f87d95f373d0b17",
+  "partition": "development",
+  "measured_maze_count": 63,
+  "method": "Generate original connected grids. Assign size proportions from the development histogram, extrapolate largest-component cycle and dead-end rates to the full artificial grid, and preserve the standard 0.8 m wall thickness.",
+  "rows": [
+    {
+      "cols": 6,
+      "rows": 4,
+      "count": 6,
+      "open_edges": 24,
+      "dead_ends": 6
+    },
+    {
+      "cols": 6,
+      "rows": 5,
+      "count": 9,
+      "open_edges": 31,
+      "dead_ends": 8
+    },
+    {
+      "cols": 7,
+      "rows": 4,
+      "count": 14,
+      "open_edges": 29,
+      "dead_ends": 8
+    },
+    {
+      "cols": 7,
+      "rows": 5,
+      "count": 14,
+      "open_edges": 37,
+      "dead_ends": 9
+    },
+    {
+      "cols": 8,
+      "rows": 4,
+      "count": 5,
+      "open_edges": 32,
+      "dead_ends": 11
+    },
+    {
+      "cols": 8,
+      "rows": 5,
+      "count": 15,
+      "open_edges": 40,
+      "dead_ends": 11
+    }
+  ]
+}

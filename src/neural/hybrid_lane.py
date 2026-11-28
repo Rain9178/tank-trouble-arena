@@ -42,8 +42,12 @@ def forecast_action(observed, side, candidates, goal, horizon=.55):
 
 
 class HybridPolicy:
-    def __init__(self, checkpoint):
-        self.rules = StrongPolicy()
+    def __init__(self, checkpoint, *, v5_pressure=False):
+        if v5_pressure:
+            from tools.official_ai.native_pressure import NativePressureTactics
+            self.rules = NativePressureTactics(checkpoint, threshold=.2, max_distance=12, pressure_progress=3.5)
+        else:
+            self.rules = StrongPolicy()
         self.advisor = NeuralAdvisor(checkpoint, blend=.25, margin=.5)
         if self.advisor.model.metadata.get('feature_mode', 'navigation') != 'navigation':
             raise ValueError('Hybrid headless lanes require a navigation checkpoint.')
@@ -69,5 +73,5 @@ class HybridPolicy:
         return Action(selected.move, selected.turn, fire)
 
 
-def hybrid_lanes(checkpoint, period):
-    return RuleLanes(period, factory=partial(HybridPolicy, checkpoint))
+def hybrid_lanes(checkpoint, period, *, v5_pressure=False):
+    return RuleLanes(period, factory=partial(HybridPolicy, checkpoint, v5_pressure=v5_pressure))

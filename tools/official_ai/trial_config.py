@@ -42,5 +42,11 @@ def resolve_trial(variant,model=None,config_path=None):
         if not route.is_relative_to(ROOT) or not route.is_file():
             raise ValueError('maze route model must be an existing project file')
         options['maze_route_model']=route
+    guard=options.get('neural_guard',False)
+    if type(guard) is not bool or (guard and not options.get('maze_route_model')):
+        raise ValueError('neural_guard requires a pure trial with a maze route model')
+    shot=options.get('close_shot',False)
+    if type(shot) is not bool or (shot and not options.get('maze_route_model')):
+        raise ValueError('close_shot requires a pure trial with a maze route model')
     selected=variant_model(options,variant,model);selected=ROOT/selected
     return selected,options,evidence

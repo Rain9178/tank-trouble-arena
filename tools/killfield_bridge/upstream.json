@@ -1,0 +1,182 @@
+{
+  "repository": "Cichlider/killfield",
+  "commit": "8577ce03532377d649412205de42f8c5f1c65564",
+  "files": {
+    "LICENSE": {
+      "bytes": 1709,
+      "sha256": "3c39be15f7e80e593bc53d31d562625ac040357ff543dff1b628a474156c5705"
+    },
+    "engine/Cargo.lock": {
+      "bytes": 153,
+      "sha256": "58262e5fdede1472f01025b7fc4ea8e7cba1509dcc514f6ab4e8ef5586288ced"
+    },
+    "engine/Cargo.toml": {
+      "bytes": 200,
+      "sha256": "2048c1ad3d5017e0dfbf02801a8a4f2bd6d41ee00c8f111bb063c9d0d23f9479"
+    },
+    "engine/src/ballistics.rs": {
+      "bytes": 5869,
+      "sha256": "c593893df680de85abc4bc9425913adc975410dec65d8ec5b9ab887d87004b27"
+    },
+    "engine/src/bin/bench.rs": {
+      "bytes": 1552,
+      "sha256": "83e00fd0ac473d0c0660a21e342ebf22f4734bbcb4e421a6b1ea47b4b29a6dc9"
+    },
+    "engine/src/bin/bench_field.rs": {
+      "bytes": 1516,
+      "sha256": "ebff43fe75b2183cd83e744f0f2566753e9b9586fbaa3c86a41bef3045dea2af"
+    },
+    "engine/src/bin/bench_mpc.rs": {
+      "bytes": 3584,
+      "sha256": "36ef7ea6cd8798da2e1ca9b1f1130f031b2e3265d39feea197f6670dd8437d40"
+    },
+    "engine/src/bin/cadence.rs": {
+      "bytes": 1600,
+      "sha256": "406b12d3f0c77308f936f4592c3d4256f665283c5fd633ea22cf8aeb59aa863d"
+    },
+    "engine/src/bin/collect_teacher.rs": {
+      "bytes": 4051,
+      "sha256": "44c5dd00a64c78c0ffaed890463ca203361e2fc0666d3ec2ae9bed1219ef4e8b"
+    },
+    "engine/src/bin/obs_check.rs": {
+      "bytes": 4566,
+      "sha256": "db0b9ea8f03bde5caac4692f86350d1cc70ad11611b569d802a807c19dda7c4d"
+    },
+    "engine/src/bin/probe_mpc_cadence.rs": {
+      "bytes": 2385,
+      "sha256": "7035308c60c5330bb729780dff5f9f4d52222a1ae9c45ed56305a4f6a4ded731"
+    },
+    "engine/src/bin/probe_oar.rs": {
+      "bytes": 8197,
+      "sha256": "da417df4b050322817cc83c01e480be567eb0f3018e5f8cc035938ecad9e67ef"
+    },
+    "engine/src/bin/traj_cost.rs": {
+      "bytes": 927,
+      "sha256": "2ba46330c93d7b70d1a335d3d6d5c4d20fe39058ef40bb947bf08c10e9e91a13"
+    },
+    "engine/src/chain.rs": {
+      "bytes": 3970,
+      "sha256": "b69f387c9230cc48110eb78e4c99bb73b0d2d5f0d71dccbe2717bb2f4d72177c"
+    },
+    "engine/src/collect.rs": {
+      "bytes": 7128,
+      "sha256": "f937445dae10ddde3a41c1d07867f665133caff65c2bf5e0a5a7b477987f953b"
+    },
+    "engine/src/constants.rs": {
+      "bytes": 3973,
+      "sha256": "04bfeeaed1d00e779a628e3aae244a2953636a16d10d8514e478a3639e6e3d6a"
+    },
+    "engine/src/directional.rs": {
+      "bytes": 6059,
+      "sha256": "c405405352b3d96ac6ff27e34d6ec1599aa273ec2fce8cc964c0ffd059431cc6"
+    },
+    "engine/src/duel.rs": {
+      "bytes": 30226,
+      "sha256": "19ee05ab12b293caaae704c9c25f428867c6bcb10f01150efea93a1ba17bd8dd"
+    },
+    "engine/src/duel_obs.rs": {
+      "bytes": 41098,
+      "sha256": "7dff97b0935ee2f584c24b050e58f7026fea644751a574fc546c34ef569a1ce9"
+    },
+    "engine/src/ffi.rs": {
+      "bytes": 15651,
+      "sha256": "fb03d49d5dc064aca1fc3d66d527916dc4efa3faa898356aec056bb0bfd54ba1"
+    },
+    "engine/src/field.rs": {
+      "bytes": 28020,
+      "sha256": "2d4ef5aeecd5707f1c1d7ea457467a3704902dc219c6b1623b090619b7cd4380"
+    },
+    "engine/src/game.rs": {
+      "bytes": 42371,
+      "sha256": "c1665ba9e170a2faeaa61aa13a6162784d5caf9d3f552a0b84001e6c58bead06"
+    },
+    "engine/src/laika.rs": {
+      "bytes": 38807,
+      "sha256": "2956e2c8c25b741e87dc765edc2f79fef365ab76ece2602dbf94d24f7c0228e3"
+    },
+    "engine/src/lib.rs": {
+      "bytes": 648,
+      "sha256": "a297e23aeced86b9508ecb52271b634c89c5f0da9897c847d1a3807ee54337f4"
+    },
+    "engine/src/maze.rs": {
+      "bytes": 23173,
+      "sha256": "438806a3a967471ad190c3ec4da725116722cf803dfe2252bb37296fa47f6865"
+    },
+    "engine/src/obs.rs": {
+      "bytes": 19347,
+      "sha256": "34e1f7d8884eb97d408025a04a4915c3e3d4a19c6f06537095098e21efa6da2a"
+    },
+    "engine/src/reward.rs": {
+      "bytes": 34208,
+      "sha256": "74dc408f453a08ecf9a60e3972a57ae5e78b24e03b965e659fb62b01b927e8bc"
+    },
+    "engine/src/risk.rs": {
+      "bytes": 4794,
+      "sha256": "b12aea7cd014f18f83a749a48ab1b3ae39dede504c534e4eb8c6d43d9513f4cd"
+    },
+    "engine/src/rng.rs": {
+      "bytes": 1304,
+      "sha256": "9294977dc0f5ff78ac2694c799ed40fe454a3c931cd795ee0e9734fddecd7951"
+    },
+    "engine/src/sandbox.rs": {
+      "bytes": 5562,
+      "sha256": "d9ca14f08e39be41df17215f37066989d70cee8fea24fb3a9405a17f57278908"
+    },
+    "engine/src/score.rs": {
+      "bytes": 24320,
+      "sha256": "790f4a1b7cd760282a6c6ab51742c0933a662e2d856353d4ae59dbb366c7c482"
+    },
+    "engine/src/semantic_obs.rs": {
+      "bytes": 13031,
+      "sha256": "acfb0a936415f20e4c4c8cd9b126364d73d45506aad6fdf8db68b228b1924714"
+    },
+    "engine/src/teacher.rs": {
+      "bytes": 20161,
+      "sha256": "57b41485b7f89b23252e99a1988052329c1eb7c960da940f049f9e937751a475"
+    },
+    "engine/src/tuning.rs": {
+      "bytes": 2398,
+      "sha256": "da86a4440ffb07cad229e36574ebb25e1f6e0e5f91b7d442f5e9636c2e0f027d"
+    },
+    "engine/src/wasm.rs": {
+      "bytes": 25419,
+      "sha256": "748182ddc5080358e99f4cc2455b8da15d416741a51009d4ac4194a7c80d0115"
+    },
+    "viewer/assets/hybrid-parity.json": {
+      "bytes": 20836,
+      "sha256": "405c7acc64a28b2eae5403a4816626ae8c45dc43062fad5dcc270a795716ccce"
+    },
+    "viewer/assets/hybrid.bin": {
+      "bytes": 1046004,
+      "sha256": "96d48cdfcd9a86e6cdcb841af5f6da173f47aa7e26a7fd167b80292a11bad83c"
+    },
+    "viewer/assets/hybrid.json": {
+      "bytes": 3431,
+      "sha256": "05e69111a975ce7df69ee52678eb46716f448171f3c620f09d0e182f4002952c"
+    },
+    "viewer/build.sh": {
+      "bytes": 1740,
+      "sha256": "f4c0186a1395fd2298eb89b5ad304d43fc7b10c42aa080bfca7341db906d7231"
+    },
+    "viewer/kf_engine.wasm": {
+      "bytes": 243432,
+      "sha256": "7aea2a29bef93c6339fe38b7948cf3d2253757dd4b0c5d70624a8265ce58541d"
+    },
+    "viewer/package.json": {
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+    },
+    "viewer/src/hybrid.js": {
+      "bytes": 9681,
+      "sha256": "3493a5d9bd34531f3cb51d6aa430c15897c397219916d973e7aae69c390d3217"
+    },
+    "viewer/src/ranked.js": {
+      "bytes": 13233,
+      "sha256": "ebc978474987f616b3bbbb33c688228b438f46658476a5a027d5259e23084df7"
+    },
+    "viewer/tests/hybrid-parity.mjs": {
+      "bytes": 1070,
+      "sha256": "ca3efb750049d2623eece5da02d51c4eb6ca0288e6682f73de91b988188736b7"
+    }
+  }
+}

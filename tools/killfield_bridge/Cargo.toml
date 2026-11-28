@@ -1,0 +1,16 @@
+[package]
+name = "tta_killfield_bridge"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+kf_engine = { path = "../../vendor/killfield/8577ce03532377d649412205de42f8c5f1c65564/engine" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

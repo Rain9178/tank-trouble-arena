@@ -57,6 +57,9 @@ draw();</script>'''
     if first.get('origin')=='approximate-simulator' or first['snapshot'].get('origin')=='approximate-simulator':
         template=template.replace('官网观测回放','近似训练环境回放').replace('灰色：Laika','灰色：训练对手').replace("'Laika'","'训练对手'")
         template=template.replace('由实际读取的状态绘制；有采样间隔，不是官方可重新裁决的回放。','近似训练环境的结构化状态；不是官网实战或 Laika 成绩。')
+    elif first['snapshot'].get('origin')=='offline-standard-shell-team-drill-v1':
+        template=template.replace('官网观测回放','多人威胁演练回放').replace('蓝色：我方　灰色：Laika','蓝色：单人方　灰色：多人方')
+        template=template.replace('由实际读取的状态绘制；有采样间隔，不是官方可重新裁决的回放。','从本地演练的动作记录逐帧复演。')
     prefix,suffix=template.split('DATA',1);destination=Path(destination);temporary=destination.with_suffix(destination.suffix+'.part');count=0
     with temporary.open('w',encoding='utf8') as target:
         target.write(prefix+'[')

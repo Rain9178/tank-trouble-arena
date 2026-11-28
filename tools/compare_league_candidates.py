@@ -29,6 +29,13 @@ def measurements(evidence):
         fingerprints = [(game['map_seed'], game['spawn_seed'], game['side']) for game in games]
         if len(set(fingerprints)) != intended or any(game['outcome'] not in POINTS for game in games):
             raise ValueError('invalid or duplicate game')
+        starts=defaultdict(list)
+        for game in games:
+            starts[game['map_seed'],game['spawn_seed']].append(game)
+        for pair in starts.values():
+            if (len(pair)!=2 or {game['side'] for game in pair}!={0,1}
+                    or any(pair[0][key]!=pair[1][key] for key in ('layout_sha256','start'))):
+                raise ValueError('matchup does not reuse each layout and start in both seats')
         scores = summarize(games)
         scores['points_per_game'] = sum(POINTS[game['outcome']] for game in games) / intended
         rows[name] = scores
@@ -43,7 +50,10 @@ def rank(rows):
 
 
 def protocol(evidence):
-    return {**{key: evidence[key] for key in RULES}, 'rules': {'actor_fusion': False, **evidence['rules']}}
+    rules={'actor_fusion':False,**evidence['rules']}
+    rules.pop('unconstrained_width',None)
+    return {**{key: evidence[key] for key in RULES}, 'rules': rules,
+            'maze_profile':evidence.get('maze_profile'),'kernel':evidence.get('kernel','numpy')}
 
 
 def paired_change(baseline, candidate):
@@ -72,6 +82,9 @@ def compare(baseline, alternatives):
             result = measurements(candidate)
             if set(result) != set(control) or protocol(candidate) != control_protocol:
                 raise ValueError('different evaluation protocol')
+            left,right=(row['rules'].get('unconstrained_width') for row in (baseline,candidate))
+            if left is not None and right is not None and left!=right:
+                raise ValueError('different pairing width')
             for opponent, case in candidate['matchups'].items():
                 reference = baseline['matchups'][opponent]
                 if case['opponent'] != reference['opponent']:
@@ -82,6 +95,13 @@ def compare(baseline, alternatives):
             points, tempo = rank(result)
             details.update(summary=result, points_per_game=points, wins_per_sim_minute=tempo,
                            paired_change=paired_change(baseline, candidate))
+            if candidate['actor'].get('neural_guard') or candidate['actor'].get('close_shot'):
+                decisions=sum(row.get('neural_decisions',0) for row in result.values())
+                overrides=sum(row.get('rule_overrides',0) for row in result.values())
+                retained=1-overrides/decisions if decisions else None
+                details['neural_retained']=retained
+                if retained is None or retained<.9:
+                    raise ValueError('neural retention below 90 percent or unmeasured')
             if sum(row['censored'] for row in result.values()) > sum(row['censored'] for row in control.values()):
                 raise ValueError('more censored games than the baseline')
         except (KeyError, TypeError, ValueError) as error:
@@ -91,6 +111,8 @@ def compare(baseline, alternatives):
         if (points, tempo) > best:
             incumbent, best = candidate, (points, tempo)
     return dict(selected_actor=incumbent['actor_spec'], selected_identity=incumbent['actor'],
+                selected_guard=bool(incumbent['actor'].get('neural_guard')),
+                selected_close_shot=bool(incumbent['actor'].get('close_shot')),
                 selected_candidate=incumbent is not baseline, baseline=control, alternatives=candidates,
                 scenario_seed=baseline['scenario_seed'], ranking=['points per intended game', 'wins per simulated minute'])
 

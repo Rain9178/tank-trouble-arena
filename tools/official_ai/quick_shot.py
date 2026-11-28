@@ -5,7 +5,7 @@ from src.arena import Action
 from .oracle import fire_candidates,fresh_standard_shot_clear
 
 
-def certified_kill(result,snapshot,action):
+def certified_kill(result,snapshot,action,*,require_new_shot=False):
     if not validate_snapshot(snapshot) or len(snapshot['tanks'])!=2:return False
     if not result or result.get('version')!=VERSION or result.get('round_id')!=snapshot['round_id'] or not result.get('live_unchanged') or result.get('test_only') or not result.get('own_shot_tested'):return False
     predictions=result.get('predictions',[])
@@ -15,10 +15,11 @@ def certified_kill(result,snapshot,action):
     own=snapshot['own_id'];enemy=next(t['id'] for t in snapshot['tanks'] if t['id']!=own)
     hypotheses=p.get('hypotheses',[])
     if result.get('forecast_scenarios') not in (1,2) or len(hypotheses)!=result['forecast_scenarios']:return False
-    return all(not h.get('dead',True) and enemy in h.get('killed',[]) and own not in h.get('killed',[]) for h in hypotheses)
+    return all(not h.get('dead',True) and enemy in h.get('killed',[]) and own not in h.get('killed',[])
+               and (not require_new_shot or enemy in h.get('own_shot_killed',[])) for h in hypotheses)
 
 
-def probe_kill(reader,snapshot,selected,choices,goal,horizon,confidence,held=(),threshold=.35):
+def probe_kill(reader,snapshot,selected,choices,goal,horizon,confidence,held=(),threshold=.35,*,require_new_shot=False):
     """Return a changed action only when the same action includes its proved shot.
 
     This helper is experimental and is not wired into the frozen controller.
@@ -33,6 +34,6 @@ def probe_kill(reader,snapshot,selected,choices,goal,horizon,confidence,held=(),
     for choice in choices[:3]:
         result=reader.forecast(me['id'],[choice],goal,horizon=horizon,enemy_fire=fire_candidates(snapshot),own_fire=True);info['attempts']+=1
         action=Action(choice['move'],choice['turn'],True)
-        if certified_kill(result,snapshot,action):info['accepted']=True;return action,result,info
+        if certified_kill(result,snapshot,action,require_new_shot=require_new_shot):info['accepted']=True;return action,result,info
         if not result or result.get('round_id')!=snapshot['round_id'] or not result.get('live_unchanged') or result.get('test_only'):break
     return selected,None,info

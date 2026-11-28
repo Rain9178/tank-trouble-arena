@@ -25,6 +25,8 @@
 
 无窗口对练、PPO 短跑、固定地图换边复评见 [训练说明](interop/league-training.md)。包内可生成本地合成教师数据。
 
+研究预览提供 [Rust 无头 PPO 联赛与难局复练](interop/alphastar-ppo-league.md)，包含冻结起始权重和三组同训练步数的复现入口。训练场结果与官网 Local 实测分别记录。
+
 如果包内附有 EXPERIMENT_MODELS.json，里面列出可单独加载的实验模型与配置。默认桌面入口继续使用规则版。加载实验配置示例见 [训练说明](interop/league-training.md)。
 
 如果包内附有 RECENT_EXPERIMENTS.json，可查看最近的独立地图对照和官网 Local 短测。文件只保留局数和时间统计。

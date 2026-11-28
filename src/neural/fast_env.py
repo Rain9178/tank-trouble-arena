@@ -1,12 +1,16 @@
 """Vectorized standard-shell training arena in official units.
 
 This is an approximate simulator, not the official referee. Wall contacts use
-OBB/AABB SAT, bullets use swept segments, and finishing lasts three seconds.
-Special weapons, Box2D contact impulses and rounded corners are not simulated.
+OBB/AABB SAT, bullets use swept paths, and finishing lasts three seconds.
+The optional observed projectile profiles round wall impacts, and v2 also
+rounds shell contact with tank fixtures. Special weapons and Box2D tank contact
+impulses are outside these profiles.
 """
 import math
 import numpy as np
 from .features import FEATURES,MOVES
+from .projectile_physics import (OBSERVED_LIFETIME, PROJECTILE_MODES, ROUNDED_CONTACT_MODE,
+                                 STANDARD_RADIUS, WALL_CONTACT_ALLOWANCE, PolygonSweep)
 
 
 def maze_layout(cols=6,rows=4,seed=111):
@@ -39,15 +43,35 @@ def maze_layout(cols=6,rows=4,seed=111):
 
 class FastArena:
     VERSION='approximate-standard-shells-v2-canonical-trigger'
-    def __init__(self,batch=32,seed=71,layouts=None,max_seconds=60,feature_mode='navigation',trigger_mode='canonical',trace_hits=False):
+    def __init__(self,batch=32,seed=71,layouts=None,max_seconds=60,feature_mode='navigation',trigger_mode='canonical',trace_hits=False,*,
+                 projectile_mode='legacy',wall_polygons=None,kernel='numpy'):
         if feature_mode not in ('navigation','direct-opponent'):raise ValueError('unknown feature mode')
         if trigger_mode not in ('canonical','legacy-edge'):raise ValueError('unknown trigger mode')
+        if projectile_mode not in PROJECTILE_MODES:raise ValueError('unknown projectile mode')
+        if kernel not in ('numpy','native'):raise ValueError('unknown arena kernel')
+        self.kernel=kernel
+        self._native_kernel=None
+        if kernel=='native':
+            from .native_kernel import NativeArenaKernel
+            self._native_kernel=NativeArenaKernel()
         self.trigger_mode=trigger_mode
         self.trace_hits=trace_hits
         self._hits=[]
         self.feature_mode=feature_mode
         self.batch=batch;self.rng=np.random.default_rng(seed);self.max_seconds=max_seconds
         self.layouts=layouts or [[(0,0,60,.8),(0,39.2,60,40),(0,0,.8,40),(59.2,0,60,40)]]
+        self.projectile_mode=projectile_mode
+        self.wall_polygons=wall_polygons
+        if wall_polygons is not None and len(wall_polygons)!=len(self.layouts):
+            raise ValueError('wall polygons must match the number of layouts')
+        if projectile_mode!='legacy':
+            from src.strong.model import rectangle
+            polygons=wall_polygons if wall_polygons is not None else [[rectangle(wall) for wall in layout] for layout in self.layouts]
+            self._projectile_walls=[PolygonSweep(layout) for layout in polygons]
+            self.VERSION=f'{self.VERSION}-{projectile_mode}-projectiles'
+        if projectile_mode==ROUNDED_CONTACT_MODE:
+            from src.strong.model import BODY, TURRET
+            self._projectile_hull=PolygonSweep((BODY, TURRET))
         self.wall_count=max(map(len,self.layouts));n=batch
         self.walls=np.full((n,self.wall_count,4),1e5,dtype=np.float32)
         self.positions=np.zeros((n,2,2),dtype=np.float32);self.angles=np.zeros((n,2),dtype=np.float32)
@@ -102,11 +126,18 @@ class FastArena:
         return self.observe(0) if return_observation else None
 
     def update_goals(self,force=False):
-        padded_lo=self.walls[...,:2]-2.65;padded_hi=self.walls[...,2:]+2.65
+        if self._native_kernel is None:
+            padded_lo=self.walls[...,:2]-2.65;padded_hi=self.walls[...,2:]+2.65
+        else:
+            deltas=self.positions[:,::-1]-self.positions
+            direct_sides=~np.isfinite(self._native_kernel.nearest_wall(self.positions,deltas,self.walls,padding=2.65))
         for side in (0,1):
             p=self.positions[:,side];enemy=self.positions[:,1-side]
-            entry,_=self._entry(p[:,None,:],(enemy-p)[:,None,:],padded_lo,padded_hi)
-            direct=~np.isfinite(entry).any(axis=-1)
+            if self._native_kernel is None:
+                entry,_=self._entry(p[:,None,:],(enemy-p)[:,None,:],padded_lo,padded_hi)
+                direct=~np.isfinite(entry).any(axis=-1)
+            else:
+                direct=direct_sides[:,side]
             desired=enemy.copy()
             absent=~self.alive[:,1-side];direct|=absent;desired[absent]=p[absent]
             for lid,(cols,rows,table) in enumerate(self.navigation):
@@ -127,20 +158,26 @@ class FastArena:
                 tanks.append(dict(id=ids[k],x=float(self.positions[index,k,0]),y=float(self.positions[index,k,1]),angle=float(self.angles[index,k]),
                                   vx=float(self.velocity[index,k,0]),vy=float(self.velocity[index,k,1]),angular=float(self.angular[index,k]),weapon=-1,locked=False))
         bullets=[dict(owner=ids[self.owners[index,j]],x=float(self.bullets[index,j,0]),y=float(self.bullets[index,j,1]),vx=float(self.bullet_velocity[index,j,0]),vy=float(self.bullet_velocity[index,j,1]),radius=.25,age=float(self.age[index,j]),deadly=bool(self.deadly[index,j])) for j in range(10) if self.active[index,j]]
-        layout=self.layouts[self.layout_ids[index]]
+        layout_id=self.layout_ids[index]
+        walls=([[list(point) for point in polygon] for polygon in self.wall_polygons[layout_id]]
+               if self.wall_polygons is not None else [[[a,b],[c,b],[c,d],[a,d]] for a,b,c,d in self.layouts[layout_id]])
         return dict(origin='approximate-simulator',version='index-YEK2KFUM.js',mode='client local',state='in round',own_id=ids[side],round_id=f'sim-{index}',
-                    tanks=tanks,projectiles=bullets,walls=[[[a,b],[c,b],[c,d],[a,d]] for a,b,c,d in layout],upgrades=[],unsupported=[],scores=[],now=float(self.time[index]))
+                    tanks=tanks,projectiles=bullets,walls=walls,upgrades=[],unsupported=[],scores=[],now=float(self.time[index]))
 
     def _blocked(self,p,a):
-        c,s=np.cos(a),np.sin(a);w=self.walls[:,None,:,:];wc=(w[...,:2]+w[...,2:])/2;wh=(w[...,2:]-w[...,:2])/2
-        blocked=np.zeros(a.shape,dtype=bool)
-        for hx,hy,offset in ((1.5,2.,0.),(.35,.7,-2.)):
-            center=p+np.stack((-s*offset,c*offset),axis=-1);d=wc-center[:,:,None,:]
-            ac,ass=np.abs(c)[:,:,None],np.abs(s)[:,:,None]
-            mask=(np.abs(d[...,0])<wh[...,0]+ac*hx+ass*hy)&(np.abs(d[...,1])<wh[...,1]+ass*hx+ac*hy)
-            mask&=np.abs(d[...,0]*c[:,:,None]+d[...,1]*s[:,:,None])<hx+wh[...,0]*ac+wh[...,1]*ass
-            mask&=np.abs(-d[...,0]*s[:,:,None]+d[...,1]*c[:,:,None])<hy+wh[...,0]*ass+wh[...,1]*ac
-            blocked|=mask.any(axis=-1)
+        c,s=np.cos(a),np.sin(a)
+        if self._native_kernel is not None:
+            blocked=self._native_kernel.blocked_walls(p,c,s,self.walls)
+        else:
+            w=self.walls[:,None,:,:];wc=(w[...,:2]+w[...,2:])/2;wh=(w[...,2:]-w[...,:2])/2
+            blocked=np.zeros(a.shape,dtype=bool)
+            for hx,hy,offset in ((1.5,2.,0.),(.35,.7,-2.)):
+                center=p+np.stack((-s*offset,c*offset),axis=-1);d=wc-center[:,:,None,:]
+                ac,ass=np.abs(c)[:,:,None],np.abs(s)[:,:,None]
+                mask=(np.abs(d[...,0])<wh[...,0]+ac*hx+ass*hy)&(np.abs(d[...,1])<wh[...,1]+ass*hx+ac*hy)
+                mask&=np.abs(d[...,0]*c[:,:,None]+d[...,1]*s[:,:,None])<hx+wh[...,0]*ac+wh[...,1]*ass
+                mask&=np.abs(-d[...,0]*s[:,:,None]+d[...,1]*c[:,:,None])<hy+wh[...,0]*ass+wh[...,1]*ac
+                blocked|=mask.any(axis=-1)
         # Four body/turret OBB pairs. Impulses and sliding remain approximate.
         close=np.linalg.norm(p[:,1]-p[:,0],axis=-1)<6
         if close.any():
@@ -168,25 +205,52 @@ class FastArena:
         valid=(leave>=enter)&~(zero&((p<lo)|(p>hi))).any(axis=-1)
         return np.where(valid,enter,np.inf),near
 
+    def _observed_wall_hit(self, delta, enabled):
+        fraction = np.full(self.active.shape, np.inf)
+        normal = np.zeros(self.bullets.shape)
+        rows, slots = np.nonzero(enabled)
+        layouts = self.layout_ids[rows]
+        for layout in np.unique(layouts):
+            mask = layouts == layout
+            idx = rows[mask], slots[mask]
+            fraction[idx], normal[idx] = self._projectile_walls[layout].contact(
+                self.bullets[idx], delta[idx], STANDARD_RADIUS + WALL_CONTACT_ALLOWANCE)
+        return fraction, normal
+
     def _bullets_step(self,dt):
         remaining=np.full(self.active.shape,dt,dtype=np.float32)
         enabled=self.active&~self.done[:,None]
+        observed = self.projectile_mode != 'legacy'
+        rounded_hull = self.projectile_mode == ROUNDED_CONTACT_MODE
         for bounce in range(2):
             delta=self.bullet_velocity*remaining[...,None]
-            lo=self.walls[:,None,:,:2]-.25;hi=self.walls[:,None,:,2:]+.25
-            entry,near=self._entry(self.bullets[:,:,None,:],delta[:,:,None,:],lo,hi)
-            wall=entry.argmin(axis=-1);hitwall=np.take_along_axis(entry,wall[...,None],axis=-1)[...,0]
-            wall_near=np.take_along_axis(near,wall[...,None,None],axis=2)[:,:,0,:]
-            axis=wall_near.argmax(axis=-1)
+            if observed:
+                hitwall, normal = self._observed_wall_hit(delta, enabled)
+            elif self._native_kernel is not None:
+                hitwall,axis=self._native_kernel.nearest_wall(self.bullets,delta,self.walls,padding=.25,
+                                                              enabled=enabled,return_axis=True)
+            else:
+                lo=self.walls[:,None,:,:2]-.25;hi=self.walls[:,None,:,2:]+.25
+                entry,near=self._entry(self.bullets[:,:,None,:],delta[:,:,None,:],lo,hi)
+                wall=entry.argmin(axis=-1);hitwall=np.take_along_axis(entry,wall[...,None],axis=-1)[...,0]
+                wall_near=np.take_along_axis(near,wall[...,None,None],axis=2)[:,:,0,:]
+                axis=wall_near.argmax(axis=-1)
             hits=[]
             for side in (0,1):
                 a=self.angles[:,side,None];c,s=np.cos(a),np.sin(a);d=self.bullets-self.positions[:,side,None,:]
                 local=np.stack((c*d[...,0]+s*d[...,1],-s*d[...,0]+c*d[...,1]),axis=-1)
                 ld=np.stack((c*delta[...,0]+s*delta[...,1],-s*delta[...,0]+c*delta[...,1]),axis=-1)
-                body,_=self._entry(local,ld,np.array([-1.75,-2.25]),np.array([1.75,2.25]))
-                turret,_=self._entry(local,ld,np.array([-.6,-2.95]),np.array([.6,-1.05]))
-                hit=np.minimum(body,turret)
-                hit=np.where(self.alive[:,side,None]&((self.owners!=side)|self.deadly)&enabled,hit,np.inf)
+                eligible=self.alive[:,side,None]&((self.owners!=side)|self.deadly)&enabled
+                if rounded_hull:
+                    hit=np.full(self.active.shape,np.inf)
+                    if eligible.any():
+                        hit[eligible],_=self._projectile_hull.contact(local[eligible],ld[eligible],
+                                                                    STANDARD_RADIUS+WALL_CONTACT_ALLOWANCE,
+                                                                    include_overlaps=True)
+                else:
+                    body,_=self._entry(local,ld,np.array([-1.75,-2.25]),np.array([1.75,2.25]))
+                    turret,_=self._entry(local,ld,np.array([-.6,-2.95]),np.array([.6,-1.05]))
+                    hit=np.where(eligible,np.minimum(body,turret),np.inf)
                 hits.append(hit)
             thit=np.stack(hits,axis=-1);victim=thit.argmin(axis=-1);when=thit.min(axis=-1)
             lethal=np.isfinite(when)&(when<=hitwall)&enabled
@@ -201,14 +265,21 @@ class FastArena:
             collision=np.isfinite(hitwall)&enabled
             fraction=np.where(collision,hitwall,1.)
             self.bullets+=delta*fraction[...,None]*enabled[...,None]
-            for k in (0,1):
-                reflected=collision&(axis==k)
-                self.bullet_velocity[...,k]=np.where(reflected,-self.bullet_velocity[...,k],self.bullet_velocity[...,k])
-                self.bullets[...,k]+=np.where(reflected,np.sign(self.bullet_velocity[...,k])*1e-4,0)
+            if observed:
+                impact = normal[collision]
+                velocity = self.bullet_velocity[collision]
+                self.bullet_velocity[collision] = velocity - 2 * (velocity * impact).sum(axis=-1)[:, None] * impact
+                self.bullets[collision] += impact * 1e-5
+            else:
+                for k in (0,1):
+                    reflected=collision&(axis==k)
+                    self.bullet_velocity[...,k]=np.where(reflected,-self.bullet_velocity[...,k],self.bullet_velocity[...,k])
+                    self.bullets[...,k]+=np.where(reflected,np.sign(self.bullet_velocity[...,k])*1e-4,0)
             self.deadly|=collision
             remaining*=np.where(collision,1-fraction,0)
             if not collision.any():break
-        self.age+=dt*enabled;self.active&=self.age<10-1e-9
+        lifetime = OBSERVED_LIFETIME if rounded_hull else 10.
+        self.age+=dt*enabled;self.active&=self.age<lifetime-1e-9
 
     def step(self,actions,*,return_observation=True):
         actions=np.asarray(actions,dtype=int)
@@ -268,8 +339,12 @@ class FastArena:
         b=np.stack((br/25,bf/25,vr/18,vf/18,self.deadly[rows,order],self.owners[rows,order]==side,self.age[rows,order]/10),axis=-1)
         b*=self.active[rows,order,None];x[:,34:76]=b.reshape(n,42)
         ray=a[:,None]+np.arange(16)[None,:]*(2*np.pi/16);direction=np.stack((np.sin(ray),-np.cos(ray)),axis=-1)*30
-        entry,_=self._entry(p[:,None,None,:],direction[:,:,None,:],self.walls[:,None,:,:2],self.walls[:,None,:,2:])
-        x[:,76:92]=np.minimum(1,entry.min(axis=-1))
+        nearest=None if self._native_kernel is None else self._native_kernel.nearest_wall(p,direction,self.walls)
+        # NumPy's SIMD reduction can preserve a different signed zero on a wall boundary.
+        if nearest is None or (nearest==0).any():
+            entry,_=self._entry(p[:,None,None,:],direction[:,:,None,:],self.walls[:,None,:,:2],self.walls[:,None,:,2:])
+            nearest=entry.min(axis=-1)
+        x[:,76:92]=np.minimum(1,nearest)
         target=self.nav_goal[:,side]
         if (feature_mode or self.feature_mode)=='direct-opponent':target=np.where(present[:,None],self.positions[:,foe],p)
         gd=ego(target-p)

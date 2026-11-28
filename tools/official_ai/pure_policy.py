@@ -5,7 +5,7 @@ import numpy as np
 from src.arena import Action
 from src.neural.features import encode,MOVES
 from src.neural.loading import load_actor
-from src.neural.joint import ARCHITECTURE as JOINT_ARCHITECTURE
+from src.neural.joint import JOINT_ARCHITECTURES
 from .observation import validate_snapshot
 
 
@@ -17,7 +17,7 @@ class PurePolicy:
 
     def step(self,reader,snapshot,held=()):
         action_mode=self.model.metadata.get('action_mode','greedy')
-        joint=self.model.metadata.get('architecture')==JOINT_ARCHITECTURE
+        joint=self.model.metadata.get('architecture') in JOINT_ARCHITECTURES
         self.last=dict(variant='pure',pipeline='direct-network',controller_version='pure-joint-v1' if joint else 'pure-v1',physics_shield=False,model_sha256=self.sha256,feature_mode='direct-opponent',action_mode=action_mode,architecture=self.model.metadata.get('architecture'),turn_seconds=.03)
         if not validate_snapshot(snapshot,allow_special=True):
             self.last.update(suspended=True,reason='unverified current state');return Action()

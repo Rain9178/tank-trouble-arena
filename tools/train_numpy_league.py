@@ -34,6 +34,22 @@ EXTERNAL=('killfield-hybrid','killfield-planner')
 CONTACT='close-range-specialist'
 
 
+def wait_for_training_budget(gate, memory, stopped, end, *, pause_seconds):
+    """Keep the current PPO state during a brief, memory-only interruption."""
+    limit=min(end,time.monotonic()+pause_seconds)
+    while not stopped() and time.monotonic()<end:
+        if gate():
+            if memory():
+                return True
+        elif gate.evidence.get('observed_matching_workers')!=0:
+            return False
+        left=limit-time.monotonic()
+        if left<=0:
+            break
+        time.sleep(min(5,left))
+    return False
+
+
 def train(args,allowed,end,resource):
     from src.neural.numpy_ppo import NumpyPPO,generalized_advantage
 
@@ -181,7 +197,7 @@ def train(args,allowed,end,resource):
                 if hard:
                     for lane in finished:
                         hard.restore(arena,lane,assigned[lane])
-        if not prepared or status=='resource_busy':
+        if not prepared or status=='resource_busy' or (curriculum!='legacy' and len(prepared)!=96):
             break
         if not resources_available():
             status='resource_busy'
@@ -199,7 +215,7 @@ def train(args,allowed,end,resource):
             for ids in np.array_split(rng.permutation(len(x)),max(1,(len(x)+255)//256)):
                 model.update(x[ids],keys[ids],log_probs[ids],advantage[ids],target[ids],
                              anchor_log_probs=anchor[ids] if anchor is not None else None)
-            if time.monotonic()>=end:
+            if curriculum=='legacy' and time.monotonic()>=end:
                 break
         updates+=1
         trained_steps+=len(x)
@@ -282,17 +298,22 @@ def main():
         parser.error('No time remains for the training stage.')
     memory=ResourceBudget(evaluation_memory_floor())
     gate=FightingIdle(memory_check=memory)
+    def stopped():
+        return args.stop_file is not None and args.stop_file.exists()
+    end=time.monotonic()+left
     def allowed():
-        return not (args.stop_file and args.stop_file.exists()) and gate() and memory()
-    if not allowed():
-        raise RuntimeError(f'NumPy league deferred: {gate.evidence}')
+        pause=120 if args.curriculum!='legacy' else 0
+        return wait_for_training_budget(gate,memory,stopped,end,pause_seconds=pause)
+    if stopped() or not gate() or not memory():
+        print(f'NumPy league deferred: {gate.evidence}; current memory: {memory.evidence}',flush=True)
+        raise SystemExit(75)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     with ExitStack() as locks:
         for name in ('official-ai-desktop.lock','neural-training.lock'):
             locks.enter_context(file_range(ROOT/'experiments'/name,create=True))
         freeze_sources(args.out.with_suffix(''),model_paths=[args.initial,args.opponent_hybrid,args.maze_route,
             args.layout_profile,ROOT/'src/neural/native_arena.rs',Path(__file__)])
-        result=train(args,allowed,time.monotonic()+left,lambda:{**gate.evidence,'recent_memory':dict(memory.evidence)})
+        result=train(args,allowed,end,lambda:{**gate.evidence,'recent_memory':dict(memory.evidence)})
     print(json.dumps({key:value for key,value in result.items() if key not in ('history','pool')}),flush=True)
 
 

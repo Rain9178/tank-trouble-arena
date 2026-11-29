@@ -29,7 +29,9 @@ def make_plan(args):
                        '--learning-rate', '0.000055',
                        '--anchor', '0.26'])
         if strict:
-            row['required_updates'] = updates
+            row.update(required_updates=updates,required_trained_steps=updates*96*8,
+                       required_gradient_updates=updates*9)
+        row['retry_training']=3
         jobs.append(row)
 
     def evaluate(name, actor, seed, pairs, finish_by, needs=(), replay=False, layouts=()):

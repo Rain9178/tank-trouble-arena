@@ -81,6 +81,9 @@ def normalize(plan):
         retries=job.get('retry_evaluation',0)
         if type(retries) is not int or not 0<=retries<=8 or (retries and job['kind']!='evaluate'):
             raise ValueError('Only headless evaluation supports bounded resumable retries.')
+        retries=job.get('retry_training',0)
+        if type(retries) is not int or not 0<=retries<=8 or (retries and job['kind']!='train-numpy'):
+            raise ValueError('Only NumPy PPO supports bounded training retries.')
         job['release'] = timestamp(job['not_before']) if 'not_before' in job else 0
         job['limit'] = min(cutoff, timestamp(job['finish_by'])) if 'finish_by' in job else cutoff
         if job['limit'] <= job['release'] or not all(isinstance(x, str) for x in job['args']):
@@ -238,8 +241,10 @@ def collect_evidence(job):
         evidence['summary'] = {key: data[key] for key in keys}
         if not data['smoke_evidence']['passed']:
             return 'partial', evidence
-        if 'required_updates' in job and data['updates'] != job['required_updates']:
-            return 'partial', evidence
+        for requirement, field in (('required_updates','updates'),('required_trained_steps','trained_steps'),
+                                   ('required_gradient_updates','gradient_updates')):
+            if requirement in job and data.get(field) != job[requirement]:
+                return 'partial', evidence
         return ('partial' if data['status'] == 'resource_busy' else 'complete'), evidence
     if job['kind'] == 'evaluate':
         evidence['summary'] = {name: case['summary'] for name, case in data['matchups'].items()}
@@ -298,6 +303,27 @@ def queue_evaluation_retry(job,row):
     attempts.append(attempt)
     row.update(status='pending',attempts=attempts,retry_at=time.time()+45,
                returncode=None,evidence=None)
+
+
+def queue_training_retry(job, row):
+    """Archive a resource-interrupted attempt before repeating its original budget."""
+    attempts=row.get('attempts',[])
+    evidence=row.get('evidence') or {}
+    if (job['kind']!='train-numpy' or len(attempts)>=job.get('retry_training',0)
+            or (row.get('returncode')!=75 and evidence.get('summary',{}).get('status')!='resource_busy')
+            or time.time()+job.get('minimum_seconds',15)+60>=job['limit']):
+        return
+    attempt={field:row.get(field) for field in ('status','started','ended','returncode','log','evidence')}
+    source=in_project(job['artifact']).with_suffix('')
+    archive=source.parent/f'{source.name}-partial-{len(attempts)+1:02d}'
+    for suffix in ('','.npz','.layouts.json','.json'):
+        path=source.with_name(source.name+suffix)
+        if path.exists():
+            path.rename(archive.with_name(archive.name+suffix))
+    if evidence:
+        attempt['evidence']={**evidence,'path':archive.with_name(archive.name+'.json').relative_to(ROOT).as_posix()}
+    attempts.append(attempt)
+    row.update(status='pending',attempts=attempts,retry_at=time.time()+60,returncode=None,evidence=None)
 
 
 def run(plan_path,journal,shared_lock=None,paired_fighting_root=None):
@@ -374,7 +400,9 @@ def run(plan_path,journal,shared_lock=None,paired_fighting_root=None):
                             continue
                         row.update(status='failed', error=f'{type(error).__name__}: {error}')
                     row['ended'] = now_text()
-                    queue_evaluation_retry(job,row)
+                    if not stop.exists():
+                        queue_evaluation_retry(job,row)
+                        queue_training_retry(job,row)
                 advanced = True
                 write_journal(journal, ledger)
                 break
@@ -394,24 +422,14 @@ def await_handoff(previous, marker, stop, cutoff, deadline):
     """Wait without holding the training slot, then obtain a completed handoff."""
     previous = in_project(previous)
     previous_stop = previous.with_suffix('.stop')
-    requested = False
-    while not stop.exists() and time.time() < cutoff:
-        if not previous.is_file():
-            if previous_stop.exists():
-                return False
-            time.sleep(min(15,max(0,cutoff-time.time())))
-            continue
-        ledger = json.loads(previous.read_text(encoding='utf8'))
-        status = ledger['jobs'][marker]['status']
-        if ledger['status'] != 'running':
-            return ledger['status'] in ('queue_finished','cutoff') or (requested and status not in ('pending','running'))
-        if not requested and status not in ('pending', 'running'):
-            if time.time() >= deadline:
-                return False
-            with previous_stop.open('x', encoding='utf8') as handle:
-                handle.write('Overnight training continued in the next planned phase.\n')
-            requested = True
-        time.sleep(min(15, max(0, cutoff - time.time())))
+    until=min(cutoff,deadline)
+    while not stop.exists() and not previous_stop.exists() and time.time()<until:
+        if previous.is_file():
+            ledger=json.loads(previous.read_text(encoding='utf8'))
+            if ledger['status']!='running':
+                return (ledger['status'] in ('queue_finished','cutoff')
+                        and ledger['jobs'][marker]['status']=='complete')
+        time.sleep(min(15,max(0,until-time.time())))
     return False
 
 
